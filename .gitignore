@@ -1,0 +1,48 @@
+# Dependencies and build output
+node_modules/
+/dist/
+/dist-ssr/
+/_old-site/
+coverage/
+
+# Browser test output
+/.playwright-cli/
+/playwright-report/
+/test-results/
+
+# Local environment and logs
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+*.log
+*.pem
+*.key
+*.pfx
+*.p12
+*.bundle
+/*.tar.gz
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local instructions and tool settings
+/README.md
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+/.agents/
+/.claude/
+/.codex/
+/.cursor/
+/.cursorrules
+/.windsurf/
+/.windsurfrules
+/.gemini/
+/.aider*
+/.github/copilot-instructions.md
+/.github/instructions/
