@@ -3,7 +3,7 @@ import PasswordForm from '../components/PasswordForm.jsx';
 import { billingRequest } from '../data/checkout.js';
 import { planName } from '../data/pricing.js';
 import { url, useRouter } from '../lib/router.jsx';
-import { saveToken, useSession } from '../lib/session.js';
+import { clearToken, useSession } from '../lib/session.js';
 
 const dateFormat = new Intl.DateTimeFormat('ru-RU', {
   dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Moscow',
@@ -128,7 +128,7 @@ function Dashboard({ token, onExpired }) {
     setLogoutError('');
     try {
       await billingRequest('/auth/logout', { token, method: 'POST', signal: controller.signal });
-      if (!controller.signal.aborted) saveToken('');
+      if (!controller.signal.aborted) clearToken(token);
     } catch (failure) {
       if (controller.signal.aborted) return;
       if (failure.status === 401) onExpired();
@@ -183,7 +183,9 @@ export default function Account({ mode }) {
   const { navigate } = useRouter();
   const [expired, setExpired] = useState(false);
   const [trialUntil, setTrialUntil] = useState(null);
-  const onExpired = useCallback(() => { setExpired(true); saveToken(''); }, []);
+  const onExpired = useCallback(() => {
+    if (clearToken(token)) setExpired(true);
+  }, [token]);
   useEffect(() => {
     if (register && token) navigate(url('/account/'), { replace: true });
   }, [register, token, navigate]);

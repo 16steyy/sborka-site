@@ -24,15 +24,25 @@ export async function billingRequest(path, { token, body, method = body ? 'POST'
   const headers = {};
   if (token) headers.Authorization = 'Bearer ' + token;
   if (body) headers['Content-Type'] = 'application/json';
-  const response = await fetch((useDevProxy ? '/__sborka_api' : billingOrigin) + '/v1' + path, {
-    credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
-    method, headers, body: body && JSON.stringify(body), signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(30000)]) : AbortSignal.timeout(30000), redirect: 'error',
-  });
-  const data = await response.json().catch(() => null);
-  if ((!response.ok || (response.status !== 204 && !data)) && !(response.status === 409 && path === '/orders' && data?.id)) {
-    throw Object.assign(new Error(data?.error), { status: response.status });
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  if (signal?.aborted) abort();
+  else signal?.addEventListener('abort', abort, { once: true });
+  const timeout = setTimeout(abort, 30_000);
+  try {
+    const response = await fetch((useDevProxy ? '/__sborka_api' : billingOrigin) + '/v1' + path, {
+      credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+      method, headers, body: body && JSON.stringify(body), signal: controller.signal, redirect: 'error',
+    });
+    const data = await response.json().catch(() => null);
+    if ((!response.ok || (response.status !== 204 && !data)) && !(response.status === 409 && path === '/orders' && data?.id)) {
+      throw Object.assign(new Error(data?.error), { status: response.status });
+    }
+    return data;
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener('abort', abort);
   }
-  return data;
 }
 
 const rubles = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' });

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { billingRequest, checkoutLink, offerLabel } from '../data/checkout.js';
 import { planName } from '../data/pricing.js';
 import { url } from '../lib/router.jsx';
-import { saveToken, useSession } from '../lib/session.js';
+import { clearToken, useSession } from '../lib/session.js';
 import PasswordForm from './PasswordForm.jsx';
 
 const statuses = {
@@ -26,9 +26,8 @@ export default function Checkout(props) {
   const token = useSession();
   const [expired, setExpired] = useState(false);
   const expire = useCallback(() => {
-    setExpired(true);
-    saveToken('');
-  }, []);
+    if (clearToken(token)) setExpired(true);
+  }, [token]);
   return <CheckoutSession key={token} token={token} expired={expired} onExpired={expire}
     onLogin={() => setExpired(false)} {...props} />;
 }
@@ -115,7 +114,7 @@ function CheckoutSession({ catalog, catalogError, reloadCatalog, token, expired,
   function logout() {
     run(async () => {
       await billingRequest('/auth/logout', { token, method: 'POST' });
-      saveToken('');
+      clearToken(token);
       setOrder(null);
     }, 'Не удалось выйти. Повторите попытку.');
   }
