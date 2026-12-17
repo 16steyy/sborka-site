@@ -649,6 +649,14 @@ section.wrap + section.wrap {
   }
 }
 @media (max-width: 720px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+.account-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-top: 1.5rem;
+}
+
 .legal-page {
   max-width: 76ch;
 }

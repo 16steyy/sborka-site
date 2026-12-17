@@ -77,6 +77,15 @@ function activeExpiry(profile) {
   return profile.expires_at ?? (profile.plan === 'pro' ? profile.pro_expires_at : null);
 }
 
+function LegalLinks() {
+  return (
+    <nav className="account-legal" aria-label="Документы сервиса">
+      <a href={url('/privacy/')}>Политика конфиденциальности</a>
+      <a href={url('/terms/')}>Пользовательское соглашение</a>
+    </nav>
+  );
+}
+
 function Dashboard({ token, onExpired }) {
   const [profile, setProfile] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -163,6 +172,7 @@ function Dashboard({ token, onExpired }) {
           </section>
         </div>
       )}
+      <LegalLinks />
     </div>
   );
 }
@@ -200,6 +210,7 @@ export default function Account({ mode }) {
           <a href={url(register ? '/account/' : '/register/')}>{register ? 'Войти' : 'Создать аккаунт'}</a>
         </p>
       </PasswordForm>
+      <LegalLinks />
     </div>
   );
 }
