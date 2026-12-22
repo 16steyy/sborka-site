@@ -9,6 +9,7 @@ const statuses = {
   CREATING: 'Готовим ссылку для оплаты.',
   PENDING: 'Ожидаем подтверждения оплаты.',
   CONFIRMED: 'Оплата подтверждена. В приложении Sborka войдите в этот же аккаунт.',
+  CLOSED: 'Заказ закрыт в Sborka. Не оплачивайте старую ссылку. Если деньги уже списаны, проверьте оплату.',
   CANCELED: 'Заказ отменён.',
   EXPIRED: 'Срок оплаты истёк.',
   DISPUTED: 'Платёж оспорен.',
@@ -40,6 +41,7 @@ function CheckoutSession({ catalog, catalogError, reloadCatalog, token, expired,
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [needsEmail, setNeedsEmail] = useState(false);
+  const [notice, setNotice] = useState('');
   const [lookupError, setLookupError] = useState('');
   useEffect(() => {
     const id = new URLSearchParams(location.search).get('order');
@@ -47,7 +49,7 @@ function CheckoutSession({ catalog, catalogError, reloadCatalog, token, expired,
   }, []);
 
   useEffect(() => {
-    if (!token || orderId === null) return;
+    if (!token || orderId === null || busy) return;
     if (order?.id === orderId && !['CREATING', 'PENDING'].includes(order.status)) return;
     const controller = new AbortController();
     let timer;
@@ -81,16 +83,21 @@ function CheckoutSession({ catalog, catalogError, reloadCatalog, token, expired,
     }
     timer = setTimeout(check, order?.id === orderId ? 3000 : 0);
     return () => { controller.abort(); clearTimeout(timer); };
-  }, [token, orderId, order?.id, order?.status, onExpired]);
+  }, [token, orderId, order?.id, order?.status, onExpired, busy]);
 
   async function run(action, message) {
     setBusy(true);
+    setNotice('');
     setError('');
     try {
       await action();
     } catch (failure) {
       if (token && failure.status === 401) {
         onExpired();
+      } else if (failure.message === 'payment_mismatch') {
+        setError('Данные платежа расходятся с заказом. Не платите повторно. Обратитесь в поддержку с номером заказа ' + orderId);
+      } else if (failure.status === 429 && failure.message === 'try_again') {
+        setError('Повторите проверку через минуту.');
       } else if (failure.message === 'checkout_rate_limited') {
         setError('Слишком много новых заказов. Повторите попытку через 10 минут.');
       } else if (failure.message === 'verified_email_required') {
@@ -111,6 +118,19 @@ function CheckoutSession({ catalog, catalogError, reloadCatalog, token, expired,
       setLookupError('');
       rememberOrder(data.id);
     }, 'Не удалось получить ссылку. Повторите попытку.');
+  }
+
+  function updateOrder(action) {
+    const cancel = action === 'cancel';
+    if (cancel && !window.confirm('Закрыть заказ в Sborka? Старая ссылка Platega может остаться активной. Если деньги уже списаны, выберите «Проверить оплату» вместо отмены.')) return;
+    run(async () => {
+      const data = await billingRequest('/orders/' + order.id + '/' + action, { token, method: 'POST' });
+      setOrder(data);
+      setLookupError('');
+      if (!cancel && ['PENDING', 'CLOSED'].includes(data.status)) {
+        setNotice('Platega пока не подтвердила платёж. Если деньги списаны, не платите повторно.');
+      }
+    }, cancel ? 'Не удалось закрыть заказ. Обновите страницу.' : 'Не удалось проверить платёж. Если деньги списаны, не платите повторно.');
   }
 
   function logout() {
@@ -158,7 +178,14 @@ function CheckoutSession({ catalog, catalogError, reloadCatalog, token, expired,
           {order && (
             <>
               <p role="status">{planName(order.plan)} · {offerLabel(order)}. {statuses[order.status] ?? order.status}</p>
-              {order.status === 'PENDING' && paymentUrl && <a className="btn btn-primary" data-native referrerPolicy="no-referrer" href={paymentUrl}>Перейти к оплате в Platega</a>}
+              {['PENDING', 'CLOSED', 'CANCELED', 'DISPUTED'].includes(order.status) && (
+                <div className="checkout-actions">
+                  {order.status === 'PENDING' && paymentUrl && !busy && <a className="btn btn-primary" data-native referrerPolicy="no-referrer" href={paymentUrl}>Перейти к оплате в Platega</a>}
+                  <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => updateOrder('check')}>Проверить оплату</button>
+                  {order.status === 'PENDING' && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => updateOrder('cancel')}>Отменить заказ</button>}
+                </div>
+              )}
+              {notice && ['PENDING', 'CLOSED'].includes(order.status) && <p role="status">{notice}</p>}
             </>
           )}
         </>
