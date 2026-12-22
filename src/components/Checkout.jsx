@@ -13,7 +13,7 @@ const statuses = {
   EXPIRED: 'Срок оплаты истёк.',
   DISPUTED: 'Платёж оспорен.',
   CHARGEBACKED: 'Платёж возвращён.',
-  PARTIALLY_REFUNDED: 'Часть платежа возвращена. Доступ по тарифу активирован.',
+  PARTIALLY_REFUNDED: 'Часть платежа возвращена. Этот платёж больше не даёт доступ к тарифу.',
 };
 
 function rememberOrder(id) {
@@ -91,6 +91,8 @@ function CheckoutSession({ catalog, catalogError, reloadCatalog, token, expired,
     } catch (failure) {
       if (token && failure.status === 401) {
         onExpired();
+      } else if (failure.message === 'checkout_rate_limited') {
+        setError('Слишком много новых заказов. Повторите попытку через 10 минут.');
       } else if (failure.message === 'verified_email_required') {
         setNeedsEmail(true);
       } else {
