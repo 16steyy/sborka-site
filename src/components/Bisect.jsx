@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { plural } from '../lib/plural.js';
 
-// Как работает поиск мода-виновника: половина подозреваемых выключается, сборка запускается,
-// по результату остаётся та половина, в которой краш. Демонстрация на 32 модах.
+//после каждого запуска оставляем половину модов, в которой повторился сбой
 const MODS = [
   'Sodium', 'Lithium', 'FerriteCore', 'Entity Culling', 'ModernFix', 'Iris Shaders', 'Create', "Farmer's Delight",
   'JEI', 'Jade', "Xaero's Minimap", 'Waystones', 'Supplementaries', 'Quark', 'Botania', 'Applied Energistics 2',
@@ -15,7 +14,7 @@ const all = MODS.map((_, i) => i);
 export function Bisect() {
   const [culprit, setCulprit] = useState(null);
   const [suspects, setSuspects] = useState(all);
-  const [test, setTest] = useState(null); // { set: number[], crashed: boolean }
+  const [test, setTest] = useState(null);
   const [log, setLog] = useState([]);
 
   const reset = () => {

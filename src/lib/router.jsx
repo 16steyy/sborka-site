@@ -1,9 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState } from 'react';
 
-// Маленький роутер на History API. Ссылки — обычные <a href>, клики по своим адресам
-// перехватываются здесь же, поэтому без JavaScript сайт работает как набор статических страниц.
+//у ссылок есть обычный href, чтобы переходы работали и без javascript
 
-export const BASE = import.meta.env.BASE_URL; // '/' или '/repo/'
+export const BASE = import.meta.env.BASE_URL; //'/' или '/repo/'
 
 export const url = (p = '/') => BASE + p.replace(/^\//, '');
 
@@ -45,11 +44,10 @@ export function Router({ initialPath, children }) {
     setLoc((l) => ({ path: normalizePath(u.pathname), hash: u.hash, key: l.key + 1, same }));
   }, []);
 
-  // После смены страницы: к якорю или наверх.
   useIsoLayoutEffect(() => {
     if (loc.key === 0) return;
     if (!scrollToHash(loc.hash) && !loc.same) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    // Документация подгружается асинхронно, якорь может появиться чуть позже.
+    //заголовок с якорем появится после загрузки документации
     if (loc.hash) {
       const t = setTimeout(() => scrollToHash(loc.hash), 120);
       return () => clearTimeout(t);
@@ -85,7 +83,6 @@ export function Router({ initialPath, children }) {
   return <RouterCtx.Provider value={{ path: loc.path, hash: loc.hash, navigate }}>{children}</RouterCtx.Provider>;
 }
 
-// Сопоставление адреса со страницей.
 export function matchRoute(path) {
   if (path === '/') return { page: 'home' };
   if (path === '/account/') return { page: 'account' };

@@ -45,7 +45,6 @@ export default function Docs({ lang, slug }) {
     if (!cached) loadDoc(lang, slug).then(setDoc);
   }, [lang, slug]);
 
-  // Кнопки «Копировать» у блоков кода.
   useEffect(() => {
     const el = bodyRef.current;
     if (!el) return;
@@ -63,7 +62,7 @@ export default function Docs({ lang, slug }) {
     return () => el.removeEventListener('click', onClick);
   }, [doc, t]);
 
-  // Подсветка текущего раздела в оглавлении справа.
+  //отмечаем в оглавлении раздел, который сейчас виден
   useEffect(() => {
     if (!doc || !bodyRef.current) return;
     const hs = [...bodyRef.current.querySelectorAll('h2[id], h3[id]')];

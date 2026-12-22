@@ -1,16 +1,16 @@
-# Dependencies and build output
+#зависимости и результаты сборки
 node_modules/
 /dist/
 /dist-ssr/
 /_old-site/
 coverage/
 
-# Browser test output
+#артефакты браузерных тестов
 /.playwright-cli/
 /playwright-report/
 /test-results/
 
-# Local environment and logs
+#локальные настройки, ключи и логи
 .env
 .env.*
 !.env.example
@@ -24,13 +24,13 @@ coverage/
 *.bundle
 /*.tar.gz
 
-# Editor and OS files
+#файлы редакторов и операционной системы
 .idea/
 .vscode/
 .DS_Store
 Thumbs.db
 
-# Local instructions and tool settings
+#локальные инструкции и настройки инструментов
 /README.md
 AGENTS.md
 CLAUDE.md

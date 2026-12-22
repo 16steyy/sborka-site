@@ -24,7 +24,6 @@ const T = {
 
 const tierName = { pro: 'Pro', ultra: 'Ultra' };
 
-// Поиск в духе палитры команд Sborka: набираете слова в любом порядке, Enter открывает.
 export function SearchBox({ lang = 'ru', autoFocus = false, onDone, variant = 'inline', cycle = false, limit = 7 }) {
   const t = T[lang];
   const [q, setQ] = useState('');
@@ -40,7 +39,6 @@ export function SearchBox({ lang = 'ru', autoFocus = false, onDone, variant = 'i
     if (autoFocus) inputRef.current?.focus();
   }, [autoFocus]);
 
-  // В главном поиске подсказка в поле меняется раз в несколько секунд.
   useEffect(() => {
     if (!cycle || q) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

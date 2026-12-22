@@ -31,7 +31,7 @@ jobs:
       - run: npm ci
       - run: npm audit --audit-level=high
 
-      # base_path: /имя-репозитория или пусто для своего домена и user.github.io
+      #у сайта проекта в пути есть имя репозитория, у сайта на своём домене префикс пуст
       - run: npm run build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/

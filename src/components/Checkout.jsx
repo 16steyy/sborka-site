@@ -33,9 +33,10 @@ export default function Checkout(props) {
     onLogin={() => setExpired(false)} {...props} />;
 }
 
-function CheckoutSession({ catalog, catalogError, reloadCatalog, token, expired, onExpired, onLogin }) {
+function CheckoutSession({ selectedPlan, catalog, catalogError, reloadCatalog, token, expired, onExpired, onLogin }) {
   const [orderId, setOrderId] = useState(null);
   const [order, setOrder] = useState(null);
+  const [created, setCreated] = useState(false);
   const [checking, setChecking] = useState(Boolean(token));
   const [register, setRegister] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -113,6 +114,7 @@ function CheckoutSession({ catalog, catalogError, reloadCatalog, token, expired,
   function buy(offer) {
     run(async () => {
       const data = await billingRequest('/orders', { token, body: { plan: offer.plan, period: offer.period } });
+      setCreated(true);
       setOrder(data);
       setOrderId(data.id);
       setLookupError('');
@@ -133,26 +135,17 @@ function CheckoutSession({ catalog, catalogError, reloadCatalog, token, expired,
     }, cancel ? 'Не удалось закрыть заказ. Обновите страницу.' : 'Не удалось проверить платёж. Если деньги списаны, не платите повторно.');
   }
 
-  function logout() {
-    run(async () => {
-      await billingRequest('/auth/logout', { token, method: 'POST' });
-      clearToken(token);
-      setOrder(null);
-    }, 'Не удалось выйти. Повторите попытку.');
-  }
-
-  const offers = catalog?.sales_enabled ? catalog.offers.filter(offer => offer.period === 'month') : [];
+  const offers = catalog?.sales_enabled ? catalog.offers.filter(offer => offer.period === 'month' && offer.plan === selectedPlan) : [];
   const paymentUrl = checkoutLink(order?.checkout_url);
-  if (!catalog && !orderId && !catalogError && !token) return null;
+  if (!catalog && !orderId && !catalogError && !token) return <p role="status">Загружаем…</p>;
 
   return (
-    <section className="wrap compare" aria-labelledby="checkout-title">
-      <h2 id="checkout-title">Оплата подписки</h2>
+    <div className="purchase-content">
       {catalogError && <div className="checkout-actions">
         <p role="status">Каталог временно недоступен.</p>
         <button className="btn btn-ghost" onClick={reloadCatalog}>Повторить запрос</button>
       </div>}
-      {catalog && !catalog.sales_enabled && <p role="status">Продажи пока закрыты.</p>}
+      {catalog && (!catalog.sales_enabled || (selectedPlan && !offers.length)) && <p role="status">Покупка пока недоступна.</p>}
       {!token && expired && <p role="status">Сессия истекла. Войдите снова.</p>}
       {!token && (offers.length > 0 || orderId) && (
         <PasswordForm key={String(register)} register={register} onSuccess={onLogin}>
@@ -166,21 +159,19 @@ function CheckoutSession({ catalog, catalogError, reloadCatalog, token, expired,
         <>
           {checking && !lookupError && <p role="status">Проверяем заказы…</p>}
           <div className="checkout-actions">
-            {offers.filter(() => !order || !['CREATING', 'PENDING'].includes(order.status)).map(offer => (
+            {!created && offers.filter(() => !order || !['CREATING', 'PENDING'].includes(order.status)).map(offer => (
               <button key={offer.plan + offer.period} className="btn btn-primary" disabled={busy || checking}
                 onClick={() => buy(offer)}>
-                {planName(offer.plan)} · {offerLabel(offer)}
+                Оплатить · {offerLabel(offer)}
               </button>
             ))}
-            <a className="btn btn-ghost" href={url('/account/')}>Личный кабинет</a>
-            <button className="btn btn-ghost" disabled={busy} onClick={logout}>Выйти</button>
           </div>
-          {order && (
+          {order && (!selectedPlan || created || ['PENDING', 'CREATING'].includes(order.status)) && (
             <>
               <p role="status">{planName(order.plan)} · {offerLabel(order)}. {statuses[order.status] ?? order.status}</p>
               {['PENDING', 'CLOSED', 'CANCELED', 'DISPUTED'].includes(order.status) && (
                 <div className="checkout-actions">
-                  {order.status === 'PENDING' && paymentUrl && !busy && <a className="btn btn-primary" data-native referrerPolicy="no-referrer" href={paymentUrl}>Перейти к оплате в Platega</a>}
+                  {order.status === 'PENDING' && paymentUrl && !busy && <a className="btn btn-primary" data-native referrerPolicy="no-referrer" href={paymentUrl}>Перейти к оплате</a>}
                   <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => updateOrder('check')}>Проверить оплату</button>
                   {order.status === 'PENDING' && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => updateOrder('cancel')}>Отменить заказ</button>}
                 </div>
@@ -193,7 +184,7 @@ function CheckoutSession({ catalog, catalogError, reloadCatalog, token, expired,
       {lookupError && <p role="alert">{lookupError}</p>}
       {error && <p role="alert">{error}</p>}
       {needsEmail && <p role="alert">Подтвердите почту в <a href={url('/account/')}>личном кабинете</a> и вернитесь к оплате.</p>}
-      {offers.length > 0 && <p>Оплата через Platega. Перед покупкой прочитайте <a href={url('/terms/')}>пользовательское соглашение</a> и <a href={url('/privacy/')}>политику конфиденциальности</a>.</p>}
-    </section>
+      {offers.length > 0 && <p>Перед покупкой прочитайте <a href={url('/terms/')}>пользовательское соглашение</a> и <a href={url('/privacy/')}>политику конфиденциальности</a>.</p>}
+    </div>
   );
 }

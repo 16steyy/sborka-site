@@ -1,4 +1,4 @@
-/* ---------- Возможности ---------- */
+/*возможности*/
 
 .features-layout {
   display: grid;
@@ -160,7 +160,7 @@
   }
 }
 
-/* ---------- Подписка ---------- */
+/*подписка*/
 
 .plans {
   display: grid;
@@ -176,6 +176,22 @@
   border-radius: var(--r-lg);
   padding: 28px;
 }
+.plan-benefits { flex: 1; }
+.plan-buy { width: 100%; margin-top: 24px; }
+.purchase-dialog {
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: clamp(18px, 4vw, 28px);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+.purchase-dialog::backdrop { background: rgb(0 0 0 / 60%); }
+.purchase-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.purchase-content { display: grid; gap: 16px; margin-top: 20px; }
+.purchase-content .checkout-actions:empty { display: none; }
 .plan.plan-pro {
   border-color: var(--line-2);
   box-shadow: var(--shadow);
@@ -275,7 +291,7 @@
   color: var(--ink-3);
 }
 
-/* ---------- Скачать ---------- */
+/*скачать*/
 
 .notice {
   display: flex;
@@ -374,7 +390,7 @@
   }
 }
 
-/* ---------- Новости ---------- */
+/*новости*/
 
 .posts {
   list-style: none;
@@ -436,7 +452,7 @@
   margin-bottom: 16px;
 }
 
-/* ---------- О проекте ---------- */
+/*о проекте*/
 
 .about-intro h2 {
   font-size: 1.6rem;

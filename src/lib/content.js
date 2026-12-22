@@ -5,7 +5,7 @@ export { docsIndex };
 export const docsReleaseAt = Date.parse('2026-12-07T00:00:00+03:00');
 export const docsAreOpen = () => Date.now() >= docsReleaseAt;
 
-// ---------- Документация: страницы загружаются по требованию ----------
+//страницы документации загружаем при открытии
 
 const docLoaders = import.meta.glob('../../content/docs/*/*.md');
 const docCache = {};
@@ -48,7 +48,7 @@ export const docNav = {
 
 export const docPath = (lang, slug, hash = '') => `/docs/${lang}/${slug === 'index' ? '' : slug + '/'}${hash ? '#' + hash : ''}`;
 
-// ---------- Новости: маленькие, грузятся сразу ----------
+//новости небольшие, поэтому загружаем их сразу
 
 const newsModules = import.meta.glob('../../content/news/*.md', { eager: true });
 

@@ -1,6 +1,4 @@
-// Превращает собранное приложение в набор статических страниц:
-// у каждого адреса свой index.html с готовой разметкой, заголовком и мета-тегами.
-// Плюс 404.html, sitemap.xml, robots.txt и RSS новостей.
+//для каждого маршрута пишем свой index.html с разметкой и метатегами
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +11,7 @@ const base = (process.env.BASE_PATH || '/').replace(/\/?$/, '/');
 const { render, docsIndex, posts, SITE_URL } = await import(pathToFileURL(path.join(root, 'dist-ssr', 'entry-server.js')).href);
 
 let template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
-// Ссылки на файлы, которых ещё не было во время сборки, Vite оставляет без base.
+//vite не добавляет префикс сайта к ссылкам на файлы, созданные после сборки
 if (base !== '/') {
   template = template
     .replace('href="/news/rss.xml"', `href="${base}news/rss.xml"`)
@@ -47,7 +45,7 @@ for (const route of routes) {
 }
 fs.writeFileSync(path.join(dist, '404.html'), page(await render('/404/')));
 
-// ---------- sitemap.xml ----------
+//карта сайта
 const abs = (p) => SITE_URL + p;
 const urls = [...indexable]
   .map((r) => {
@@ -67,10 +65,9 @@ fs.writeFileSync(
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`,
 );
 
-// ---------- robots.txt ----------
 fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${abs('/sitemap.xml')}\n`);
 
-// ---------- RSS ----------
+//лента новостей
 const x = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const items = posts
   .map(
@@ -100,7 +97,7 @@ ${items}
 `,
 );
 
-// GitHub Pages: не прогонять сайт через Jekyll.
+//отключаем обработку готового сайта через jekyll
 fs.writeFileSync(path.join(dist, '.nojekyll'), '');
 
 console.log(`Готово: ${routes.length} страниц, 404.html, sitemap.xml, robots.txt, news/rss.xml`);

@@ -3,8 +3,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import markdown from './plugins/markdown.js';
 
-// BASE_PATH и SITE_URL подставляет workflow GitHub Pages (.github/workflows/deploy.yml).
-// Локально сайт открывается от корня.
+//при деплое адрес и базовый путь задаёт .github/workflows/deploy.yml
 const base = (process.env.BASE_PATH || '/').replace(/\/?$/, '/');
 const siteUrl = (process.env.SITE_URL || 'https://sborkamc.ru').replace(/\/$/, '');
 const metrikaHosts = ['mc.yandex.ru', 'mc.yandex.com', 'mc.webvisor.com', 'mc.webvisor.org'];
@@ -15,7 +14,7 @@ function checkoutSecurity(apiOrigin) {
     name: 'checkout-security',
     apply: 'build',
     transformIndexHtml(html) {
-      // Pin the theme bootstrap and analytics initializer without allowing arbitrary inline scripts.
+      //разрешаем встроенные скрипты темы и метрики по хешам их содержимого
       const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, script]) =>
         `'sha256-${createHash('sha256').update(script.replace(/\r\n/g, '\n')).digest('base64')}'`);
       const policy = [
@@ -55,7 +54,7 @@ export default defineConfig(({ command, mode }) => {
     target: 'es2020',
     assetsInlineLimit: 0,
   },
-  // Явный IPv4-адрес вместо localhost: на Windows localhost иногда уходит в IPv6 (::1) и не открывается.
+  //на windows localhost может вести на ::1, поэтому слушаем ipv4
   server: {
     host: '127.0.0.1',
     port: 5173,

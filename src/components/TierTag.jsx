@@ -1,5 +1,3 @@
-// Пометка тарифа у функции. Pro и Ultra — с какого тарифа функция откроется после беты,
-// limit — что доступно во Free.
 export function TierTag({ tier, limit }) {
   if (tier) {
     return (

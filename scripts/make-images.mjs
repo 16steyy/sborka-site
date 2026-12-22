@@ -1,5 +1,4 @@
-// Делает PNG-иконки и картинку для соцсетей (og.png) из public/favicon.svg.
-// Запускается вручную: npm run images. Результат лежит в public/ и коммитится.
+//после замены favicon.svg запусти npm run images и добавь картинки из public в коммит
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,11 +17,11 @@ png(icon, 32, 'favicon-32.png');
 png(icon, 192, 'icon-192.png');
 png(icon, 512, 'icon-512.png');
 
-// Для iOS иконка без прозрачных углов.
+//для ios нужен непрозрачный фон
 const inner = icon.replace(/<\?xml[^>]*>/, '').replace(/<svg[^>]*>/, '').replace('</svg>', '');
 png(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#141416"/>${inner}</svg>`, 180, 'apple-touch-icon.png');
 
-// Картинка 1200×630 для ссылок в Telegram, VK, Discord и поисковиках.
+//обложка для предпросмотра ссылки
 const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#141416"/>
   <g transform="translate(760 145) scale(0.65)">${inner}</g>

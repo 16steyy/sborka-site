@@ -31,7 +31,6 @@ const crumbs = (list) => ({
   itemListElement: list.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(p) })),
 });
 
-// Заголовок, описание, канонический адрес и структурированные данные для каждой страницы.
 export function getMeta(route, path) {
   const base = { lang: 'ru', path, image: abs('/og.png'), type: 'website', jsonLd: [] };
 
@@ -172,7 +171,7 @@ export function getMeta(route, path) {
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-// Теги <head> строкой: используются при пререндере.
+//пререндер вставляет эти теги в шаблон страницы
 export function headTags(m) {
   const canonical = abs(m.canonical || m.path);
   const t = [
@@ -206,7 +205,7 @@ export function headTags(m) {
   return t.join('\n    ');
 }
 
-// На клиенте при переходе между страницами обновляем главное.
+//при переходе без перезагрузки обновляем метатеги в текущем документе
 export function applyMeta(m) {
   document.title = m.title;
   document.documentElement.lang = m.lang;

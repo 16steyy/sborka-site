@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { comparison, plans } from '../data/pricing.js';
 import { billingRequest, offerPrice } from '../data/checkout.js';
 
@@ -18,7 +18,21 @@ export default function Pricing() {
   const catalog = result?.token === token ? result.data : null;
   const [catalogError, setCatalogError] = useState(false);
   const [catalogAttempt, setCatalogAttempt] = useState(0);
-  const [unavailablePlan, setUnavailablePlan] = useState(null);
+  const [checkout, setCheckout] = useState(null);
+  const dialog = useRef(null);
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has('order')) setCheckout({ plan: null });
+  }, []);
+  useEffect(() => {
+    if (checkout) dialog.current.showModal();
+  }, [checkout]);
+
+  function closeCheckout() {
+    setCheckout(null);
+    const page = new URL(location.href);
+    page.searchParams.delete('order');
+    history.replaceState(history.state, '', page);
+  }
   useEffect(() => {
     const controller = new AbortController();
     setCatalogError(false);
@@ -52,21 +66,27 @@ export default function Pricing() {
                   {plan.points.map((point) => <li key={point}>{point}</li>)}
                 </ul>
               </div>
-              {plan.id !== 'free' && !catalog?.sales_enabled && (
-                <div>
-                  <button type="button" className="btn btn-primary" aria-label={`Купить ${plan.name}`}
-                    onClick={() => setUnavailablePlan(plan.id)}>
-                    Купить
-                  </button>
-                  <div role="status">{unavailablePlan === plan.id && <p>Оплата пока недоступна</p>}</div>
-                </div>
+              {plan.id !== 'free' && (
+                <button type="button" className="btn btn-primary plan-buy" aria-haspopup="dialog"
+                  onClick={() => setCheckout({ plan })}>
+                  Купить {plan.name}
+                </button>
               )}
             </article>
           );
         })}
       </section>
 
-      <Checkout catalog={catalog} catalogError={catalogError} reloadCatalog={() => setCatalogAttempt((n) => n + 1)} />
+      <dialog ref={dialog} className="purchase-dialog" onClose={closeCheckout} aria-labelledby="purchase-title">
+        {checkout && <>
+          <header>
+            <h2 id="purchase-title">{checkout.plan ? 'Купить ' + checkout.plan.name : 'Ваш заказ'}</h2>
+            <button type="button" className="btn btn-ghost" onClick={() => dialog.current.close()} aria-label="Закрыть">×</button>
+          </header>
+          <Checkout selectedPlan={checkout.plan?.id} catalog={catalog} catalogError={catalogError}
+            reloadCatalog={() => setCatalogAttempt((n) => n + 1)} />
+        </>}
+      </dialog>
 
       <section className="wrap compare" aria-labelledby="compare-title">
         <h2 id="compare-title">Сравнение по функциям</h2>

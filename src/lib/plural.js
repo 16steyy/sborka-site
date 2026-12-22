@@ -1,4 +1,3 @@
-// Русское склонение по числу: plural(5, 'шаг', 'шага', 'шагов') → 'шагов'.
 export function plural(n, one, few, many) {
   const m10 = n % 10;
   const m100 = n % 100;

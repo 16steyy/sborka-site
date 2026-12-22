@@ -1,8 +1,7 @@
 import { allGroups } from '../data/features.js';
 import { docsIndex, docNav, docPath, docsAreOpen, posts } from './content.js';
 
-// Индекс для поиска: функции, разделы, страницы сайта, заголовки документации и новости.
-// Как в палитре команд самой программы, порядок слов в запросе не важен.
+//слова запроса могут идти в любом порядке
 
 const norm = (s) =>
   s
@@ -99,5 +98,4 @@ export function search(query, lang = 'ru', limit = 8) {
   return out.slice(0, limit);
 }
 
-// Подсказки, когда поле пустое.
 export const suggestions = ['лут-таблицы', 'краш', 'packwiz', 'серверный пак', 'квесты', 'перевод', 'обновления', 'рецепт'];

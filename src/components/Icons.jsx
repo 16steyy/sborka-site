@@ -1,5 +1,3 @@
-// Небольшой набор иконок. Штрих 1.6, без заливки, чтобы рядом с текстом они не спорили с ним.
-
 const S = ({ children, size = 18, ...p }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" {...p}>
     {children}

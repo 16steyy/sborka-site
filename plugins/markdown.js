@@ -1,6 +1,4 @@
-// Превращает .md из content/ в готовый HTML на этапе сборки.
-// В браузер markdown-парсер не попадает: страница получает уже размеченный текст,
-// список заголовков для оглавления и метаданные из шапки файла.
+//разбираем markdown при сборке, чтобы не загружать парсер в браузере
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,16 +25,15 @@ function parseFrontmatter(src) {
   return { meta, body: src.slice(m[0].length) };
 }
 
-// Ссылки из документации ведут на файлы репозитория. Здесь они становятся адресами сайта.
+//ссылки на файлы репозитория в документации должны открывать страницы сайта
 function rewriteHref(href, file, { base }) {
   if (/[\\\u0000-\u0020\u007f]/u.test(href) || href.startsWith('//')) return null;
   if (/^(https?:|mailto:)/.test(href)) return { href, external: true };
   if (href.startsWith('#')) return { href };
-  // Адрес от корня сайта: /pricing/ → {base}pricing/
   if (href.startsWith('/')) return { href: base + href.slice(1) };
   const [rawPath, hash = ''] = href.split('#');
   const h = hash ? '#' + hash : '';
-  const rel = path.relative(ROOT, file).split(path.sep).join('/'); // docs/ru/index.md
+  const rel = path.relative(ROOT, file).split(path.sep).join('/');
   const target = path.posix.normalize(path.posix.join(path.posix.dirname(rel), rawPath));
 
   let m = target.match(/^docs\/(ru|en)\/?(?:([a-z-]+)\.md)?$/);
@@ -101,7 +98,7 @@ export function renderMarkdown(src, file, opts) {
   html = html.replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, '</table></div>');
 
   const h1 = headings.find((h) => h.depth === 1);
-  // Первый абзац после заголовка служит описанием страницы для поисковиков.
+  //для описания страницы берём первый абзац после заголовка
   const firstP = html.match(/<p>([\s\S]*?)<\/p>/);
   const description = firstP ? decode(firstP[1].replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim() : '';
 
@@ -136,7 +133,7 @@ export default function markdownPlugin(opts) {
     },
     load(id) {
       if (id === '\0' + VIRTUAL) {
-        // Пересобирать индекс, если документация поменялась во время разработки.
+        //при правке документации обновляем и поисковый индекс
         for (const lang of ['ru', 'en']) {
           for (const s of DOC_ORDER) {
             const f = path.join(ROOT, 'docs', lang, s + '.md');

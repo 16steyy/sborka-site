@@ -1,5 +1,3 @@
-// Всё, что меняется чаще кода: ссылки, версия, файлы для скачивания, скриншоты.
-
 export const site = {
   name: 'Sborka',
   version: '0.0.8',
@@ -8,7 +6,7 @@ export const site = {
   supportEmail: '16launcher@gmail.com',
 };
 
-// Скриншоты. Файлы кладём в public/screenshots и пишем путь без ведущего слэша.
+//пути к скриншотам задаём от public без начального слеша
 export const shots = {
   projects: 'screenshots/export1.png',
   catalog: 'screenshots/catalog.png',
