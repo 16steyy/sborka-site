@@ -3,6 +3,7 @@ import { comparison, plans } from '../data/pricing.js';
 import { billingRequest, offerPrice } from '../data/checkout.js';
 
 import { IconCheck, IconDash } from '../components/Icons.jsx';
+import { clearToken, useSession } from '../lib/session.js';
 import Checkout from '../components/Checkout.jsx';
 
 function ComparisonValue({ value }) {
@@ -12,20 +13,24 @@ function ComparisonValue({ value }) {
 }
 
 export default function Pricing() {
-  const [catalog, setCatalog] = useState(null);
+  const token = useSession();
+  const [result, setResult] = useState(null);
+  const catalog = result?.token === token ? result.data : null;
   const [catalogError, setCatalogError] = useState(false);
   const [catalogAttempt, setCatalogAttempt] = useState(0);
   const [unavailablePlan, setUnavailablePlan] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
     setCatalogError(false);
-    billingRequest('/catalog', { signal: controller.signal }).then((data) => {
-      if (!controller.signal.aborted) setCatalog(data);
-    }).catch(() => {
-      if (!controller.signal.aborted) setCatalogError(true);
+    billingRequest('/catalog', { token, signal: controller.signal }).then((data) => {
+      if (!controller.signal.aborted) setResult({ token, data });
+    }).catch((failure) => {
+      if (controller.signal.aborted) return;
+      if (failure.status === 401 && token) clearToken(token);
+      else setCatalogError(true);
     });
     return () => controller.abort();
-  }, [catalogAttempt]);
+  }, [catalogAttempt, token]);
   return (
     <div className="page">
       <header className="page-head wrap">
