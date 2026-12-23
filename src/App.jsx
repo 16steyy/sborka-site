@@ -98,7 +98,6 @@ function Shell() {
   useEffect(() => {
     if (previousPath.current === path) return;
     previousPath.current = path;
-    window.ym?.(114979694, 'hit', location.origin + location.pathname);
     const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
     if (!motion.matches) return;
 

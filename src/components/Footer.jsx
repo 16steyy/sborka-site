@@ -1,10 +1,28 @@
 import { Mark } from './Logo.jsx';
-import { url } from '../lib/router.jsx';
+import { useState, useEffect } from 'react';
+import { url, useRouter } from '../lib/router.jsx';
 import { site } from '../site.config.js';
 import { docNav, docPath } from '../lib/content.js';
 
 export function Footer({ lang }) {
   const en = lang === 'en';
+  const { path } = useRouter();
+  const [analytics, setAnalytics] = useState(false);
+  const preference = 'sborka-analytics-v1';
+  useEffect(() => {
+    function restore() {
+      try { setAnalytics(localStorage.getItem(preference) === 'yes'); }
+      catch { setAnalytics(false); }
+    }
+    restore();
+    window.addEventListener('storage', restore);
+    return () => window.removeEventListener('storage', restore);
+  }, []);
+  function choose(enabled) {
+    try { localStorage.setItem(preference, enabled ? 'yes' : 'no'); } catch {}
+    setAnalytics(enabled);
+  }
+  const counted = ['/', '/features/', '/news/', '/about/', '/download/'].includes(path);
   return (
     <footer className="site-footer">
       <div className="wrap footer-grid">
@@ -56,6 +74,13 @@ export function Footer({ lang }) {
             <li><a href={url('/terms/')}>{en ? 'Terms of service' : 'Пользовательское соглашение'}</a></li>
           </ul>
         </nav>
+      </div>
+      <div className="wrap">
+        <label><input type="checkbox" checked={analytics} onChange={event => choose(event.target.checked)} />{' '}
+          {en ? 'Allow Yandex Metrica to count public page views' : 'Разрешаю Яндекс Метрике считать просмотры публичных страниц'}
+        </label>
+        {analytics && counted && <img key={path} width="1" height="1" alt="" referrerPolicy="no-referrer"
+          src={`https://mc.yandex.ru/watch/114979694?page-url=${encodeURIComponent(location.origin + url(path))}`} />}
       </div>
       <div className="wrap footer-legal">
         <p>

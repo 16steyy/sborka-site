@@ -6,24 +6,22 @@ import markdown from './plugins/markdown.js';
 //при деплое адрес и базовый путь задаёт .github/workflows/deploy.yml
 const base = (process.env.BASE_PATH || '/').replace(/\/?$/, '/');
 const siteUrl = (process.env.SITE_URL || 'https://sborkamc.ru').replace(/\/$/, '');
-const metrikaHosts = ['mc.yandex.ru', 'mc.yandex.com', 'mc.webvisor.com', 'mc.webvisor.org'];
-const metrikaOrigins = metrikaHosts.map(host => `https://${host}`).join(' ');
 
 function checkoutSecurity(apiOrigin) {
   return {
     name: 'checkout-security',
     apply: 'build',
     transformIndexHtml(html) {
-      //разрешаем встроенные скрипты темы и метрики по хешам их содержимого
+      //разрешаем встроенные скрипты темы по хешам их содержимого
       const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, script]) =>
         `'sha256-${createHash('sha256').update(script.replace(/\r\n/g, '\n')).digest('base64')}'`);
       const policy = [
         "default-src 'self'",
-        ["script-src 'self'", metrikaOrigins, 'https://yastatic.net', ...hashes].join(' '),
+        ["script-src 'self'", ...hashes].join(' '),
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' https: data:",
-        `connect-src 'self' ${apiOrigin} https://api.github.com ${metrikaOrigins} ${metrikaHosts.map(host => `wss://${host}`).join(' ')}`,
-        `frame-src blob: ${metrikaOrigins}`,
+        `connect-src 'self' ${apiOrigin} https://api.github.com`,
+        "frame-src 'none'",
         "object-src 'none'",
         "base-uri 'none'",
         "form-action 'none'",
